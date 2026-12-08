@@ -28,5 +28,6 @@ The best way for mods to use Auto is bundling Auto inside of the mod and install
 Most mods use Auto this way.
 Auto needs to install itself so enrolled mods can keep themself up-to-date.
 
+
 > [!NOTE]
 > README isn't finished yet... More info coming soon!
