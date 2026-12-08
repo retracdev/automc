@@ -1,0 +1,101 @@
+{
+  "name": "Auto",
+  "versions": [
+    {
+      "version": "1.0.7",
+      "minecraft": ["26.1", "26.1.1", "26.1.2"],
+      "file": "auto-1.0.7-26.1.jar",
+      "sha256": "4ff590057ddb76287257e2a7c9f615d14e6d52230bb4e74f2ab8c44de1638f46",
+      "size": 127759,
+      "changelog": "New source code link, simpler Mod Menu description, and the title screen button is gone (press U or use Mod Menu to open Auto)."
+    },
+    {
+      "version": "1.0.7",
+      "minecraft": ["26.2"],
+      "file": "auto-1.0.7-26.2.jar",
+      "sha256": "fae94cc8b93a9cc0645facfaa8980fc7580e088a7261643d9b3367b5ef33702c",
+      "size": 127788,
+      "changelog": "New source code link, simpler Mod Menu description, and the title screen button is gone (press U or use Mod Menu to open Auto)."
+    },
+    {
+      "version": "1.0.7",
+      "minecraft": ["26.3"],
+      "file": "auto-1.0.7-26.3.jar",
+      "sha256": "8a1e48310be3cf54cbd3828eb507e287cf6ea00bafb0ef6e92be54aa40fc7622",
+      "size": 127510,
+      "changelog": "New source code link, simpler Mod Menu description, and the title screen button is gone (press U or use Mod Menu to open Auto)."
+    },
+    {
+      "version": "1.0.6",
+      "minecraft": ["26.1", "26.1.1", "26.1.2"],
+      "file": "auto-1.0.6-26.1.jar",
+      "sha256": "d0b969dceef0e8378ec104bc10a094dfd6eeec39675af9594a81bd0e91de2efa",
+      "size": 132041,
+      "changelog": "Auto 1.0.6 improves descriptions, messages, updating, and more to prepare for release."
+    },
+    {
+      "version": "1.0.6",
+      "minecraft": ["26.2"],
+      "file": "auto-1.0.6-26.2.jar",
+      "sha256": "5167f2aa034ef9726966ec3e65fc80904c3d680f25f7fcff5dccf138998ed2a4",
+      "size": 132071,
+      "changelog": "Auto 1.0.6 improves descriptions, messages, updating, and more to prepare for release."
+    },
+    {
+      "version": "1.0.6",
+      "minecraft": ["26.3"],
+      "file": "auto-1.0.6.jar",
+      "sha256": "c603dcdf36e0eef4b423d5242700b479c9e01bbb2883b3a29d54a95ea919c5e1",
+      "size": 130960,
+      "changelog": "Auto 1.0.6 improves descriptions, messages, updating, and more to prepare for release."
+    },
+    {
+      "version": "1.0.5",
+      "minecraft": ["26.3"],
+      "file": "auto-1.0.5.jar",
+      "sha256": "a2e7a9d828c056458a2d03dfb0cd5d8dde5bda1f0568e1b804dd9e3fd9d7d4f3",
+      "size": 130807,
+      "changelog": "Mods can now publish every version in one auto.json file (26.3.json is still read as a fallback)."
+    },
+    {
+      "version": "1.0.4",
+      "minecraft": ["26.3"],
+      "file": "auto-1.0.4.jar",
+      "sha256": "6a7cc3134a122b81a98d9528212951c61284b2634428c7a8d427d419c7f45603",
+      "size": 126788,
+      "changelog": "Fixed Auto showing as Bundled (and not updating itself) when a mod bundles the same Auto version that is installed in mods/."
+    },
+    {
+      "version": "1.0.3",
+      "minecraft": ["26.3"],
+      "file": "auto-1.0.3.jar",
+      "sha256": "ceea6092ef52e7096e1cd90a8ceeee54e84b237deb4afbaebb81c0cb0de4ee4a",
+      "size": 124941,
+      "changelog": "Mods can show their own icon (icon.png next to their update files) and some other updates."
+    },
+    {
+      "version": "1.0.2",
+      "minecraft": ["26.3"],
+      "file": "auto-1.0.2.jar",
+      "sha256": "3854d7e8d2c8473e3e2e2489739ca68ecb09cde806fc2183cd8a94d47aeeae6d",
+      "size": 117696,
+      "changelog": "Mods can now require automatic updates (shown with a lock). Auto itself now requires updates."
+    },
+    {
+      "version": "1.0.1",
+      "minecraft": ["26.3"],
+      "file": "auto-1.0.1.jar",
+      "sha256": "83074f093a5794f28736b4022c73c631e07b941adf7882dad48bddd63c6cf86a",
+      "size": 113304,
+      "changelog": "Fixed the Auto screen not responding to clicks. New logo. Rebindable 'Open Auto' key (default U)."
+    },
+    {
+      "version": "1.0.0",
+      "minecraft": ["26.3"],
+      "file": "auto-1.0.0.jar",
+      "sha256": "4fd50ea8394157cf345c1edbf50f3bda4f00fbd35fcaec613ccaa6ecce58bcba",
+      "size": 110702,
+      "changelog": "First beta release"
+    }
+  ]
+}
