@@ -1,0 +1,50 @@
+{
+	"schemaVersion": 1,
+	"id": "auto",
+	"version": "${version}",
+	"name": "Auto",
+	"description": "A Minecraft library for seamless background mod updates applied on restart.",
+	"authors": [
+		"retracdev"
+	],
+	"contact": {
+		"sources": "https://github.com/retracdev/automc",
+		"issues": "https://github.com/retracdev/automc/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/auto/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"preLaunch": [
+			"io.github.retracdev.auto.AutoPreLaunch"
+		],
+		"modmenu": [
+			"io.github.retracdev.auto.client.compat.ModMenuIntegration"
+		]
+	},
+	"mixins": [
+		{
+			"config": "auto.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "${minecraft}",
+		"java": ">=25"
+	},
+	"suggests": {
+		"modmenu": "*"
+	},
+	"custom": {
+		"auto": {
+			"endpoint": "${endpoint}",
+			"slug": "auto-mc",
+			"required": true,
+			"requiredReason": "Auto keeps itself up to date so it can keep updating your other mods."
+		},
+		"modmenu": {
+			"badges": ["library"]
+		}
+	}
+}

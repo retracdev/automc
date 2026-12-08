@@ -1,0 +1,11 @@
+{
+  "slug": "auto",
+  "version": "1.0.7",
+  "minecraft": ["26.3"],
+  "sha256": "8a1e48310be3cf54cbd3828eb507e287cf6ea00bafb0ef6e92be54aa40fc7622",
+  "size": 127510,
+  "changelog": "New source code link, simpler Mod Menu description, and the title screen button is gone (press U or use Mod Menu to open Auto).",
+  "loaders": ["fabric"],
+  "url": "https://retrac-files.retrac-space.workers.dev/auto-mc/auto-1.0.7-26.3.jar",
+  "fileName": "auto-1.0.7-26.3.jar"
+}

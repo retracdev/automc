@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "io.github.retracdev.auto.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"MinecraftMixin",
+		"OptionsMixin",
+		"ScreenMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

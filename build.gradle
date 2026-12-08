@@ -1,0 +1,106 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+// Build for another Minecraft version with -Pmc=26.2 (see gradle.properties for the supported list).
+def mcVersion = (project.findProperty('mc') ?: project.minecraft_version).toString()
+def modmenuVersion = (project.findProperty("modmenu_version_${mcVersion}") ?: project.modmenu_version).toString()
+
+base {
+	archivesName = project.archives_base_name
+}
+
+// Jars are named per Minecraft version: auto-1.0.6-26.2.jar, auto-1.0.6-26.3.jar, ...
+// The mod's own version (fabric.mod.json) stays 1.0.6 for every Minecraft version.
+version = "${project.mod_version}+${mcVersion}"
+tasks.withType(AbstractArchiveTask).configureEach {
+	archiveVersion = "${project.mod_version}-${mcVersion}"
+}
+
+repositories {
+	maven {
+		name = 'TerraformersMC'
+		url = 'https://maven.terraformersmc.com/releases/'
+		content { includeGroup 'com.terraformersmc' }
+	}
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"auto" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+sourceSets {
+	// Client code that differs between Minecraft versions: src/client/versions/<mc>/
+	client {
+		java.srcDir "src/client/versions/${mcVersion}"
+	}
+	test {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+		runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${mcVersion}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// Optional integration: adds Auto's screen to Mod Menu's config button.
+	clientCompileOnly("com.terraformersmc:modmenu:${modmenuVersion}") { transitive = false }
+
+	testImplementation platform('org.junit:junit-bom:5.12.2')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+	useJUnitPlatform()
+}
+
+processResources {
+	def props = [version: project.mod_version, endpoint: project.auto_default_endpoint, minecraft: "~${mcVersion}".toString()]
+	inputs.properties props
+
+	filesMatching("fabric.mod.json") {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_$projectName" }
+	}
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = project.archives_base_name
+			from components.java
+		}
+	}
+	repositories {
+		mavenLocal()
+	}
+}
