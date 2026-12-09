@@ -1,0 +1,248 @@
+# Updates your auto.json every time you publish a GitHub release.
+#
+# Copy this file into .github/workflows/ in your mod's repo and change the settings below if you
+# need to. When you publish a release it downloads the mod jar(s) attached to it, reads the version
+# out of fabric.mod.json, hashes them, adds them to auto.json and commits auto.json back to the repo.
+# The jars stay on the release, auto.json just links to them.
+#
+# Then point Auto at the raw file in your fabric.mod.json. With auto.json in the repo root on main:
+#
+#   "custom": {
+#     "auto": {
+#       "endpoint": "https://raw.githubusercontent.com/<you>/<repo>",
+#       "slug": "main"
+#     }
+#   }
+#
+# Auto asks for <endpoint>/<slug>/auto.json, so for a root auto.json the branch name is the slug.
+# If you moved auto.json somewhere else, the first run prints the endpoint and slug to use in the
+# job summary. An icon.png next to auto.json shows up in Auto too.
+#
+# Your repo has to be public, otherwise players can't download auto.json or the jars.
+# You can also run it by hand from the Actions tab for an older release (it asks for the tag).
+
+name: Update auto.json
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to add to auto.json
+        required: true
+
+# ---- settings ---------------------------------------------------------------------------------
+env:
+  # where auto.json lives in your repo
+  AUTO_JSON: auto.json
+  # branch auto.json gets committed to. blank = your default branch
+  BRANCH: ""
+  # which release files are mod jars (comma separated)
+  JARS: "*.jar"
+  # release files to skip even if they match JARS
+  SKIP_JARS: "*-sources.jar, *-javadoc.jar, *-dev.jar"
+  # minecraft versions for new builds, like "26.2, 26.3" or ">=26.2".
+  # blank = use the "minecraft" dependency from each jar's fabric.mod.json, then the previous build's
+  MINECRAFT: ""
+  # use the release notes as the changelog
+  CHANGELOG_FROM_RELEASE: "true"
+  # also add pre-releases
+  INCLUDE_PRERELEASES: "false"
+  # name shown in Auto. blank = the name in fabric.mod.json
+  MOD_NAME: ""
+  # {tag} gets replaced with the release tag
+  COMMIT_MESSAGE: "update auto.json for {tag}"
+# -----------------------------------------------------------------------------------------------
+
+permissions:
+  contents: write
+
+# two releases at once would both try to push auto.json
+concurrency:
+  group: update-autojson
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH || github.event.repository.default_branch }}
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Download release jars
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json"
+          patterns=()
+          IFS=',' read -ra list <<< "$JARS"
+          for p in "${list[@]}"; do
+            p="$(echo "$p" | xargs)"
+            [ -n "$p" ] && patterns+=(-p "$p")
+          done
+          mkdir -p "$RUNNER_TEMP/jars"
+          if ! gh release download "$TAG" -D "$RUNNER_TEMP/jars" "${patterns[@]}"; then
+            echo "::error::couldn't download any files matching \"$JARS\" from release $TAG"
+            exit 1
+          fi
+
+      - name: Add builds to auto.json
+        env:
+          RELEASE_JSON: ${{ runner.temp }}/release.json
+          JAR_DIR: ${{ runner.temp }}/jars
+          BRANCH_NAME: ${{ env.BRANCH || github.event.repository.default_branch }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          cat > "$RUNNER_TEMP/update.ts" <<'EOF'
+          import { createHash } from "node:crypto";
+          import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";
+          import { dirname, join } from "node:path";
+
+          const env = process.env;
+          const release = JSON.parse(readFileSync(env.RELEASE_JSON!, "utf8"));
+          const jsonPath = env.AUTO_JSON || "auto.json";
+          const list = (s = "") => s.split(",").map((x) => x.trim()).filter(Boolean);
+          const mcOf = (v: any): string[] => (Array.isArray(v) ? v : v ? [v] : []);
+          const clashes = (a: any, b: any) => a.version === b.version && mcOf(a.minecraft).some((m) => mcOf(b.minecraft).includes(m));
+          const fail = (msg: string): never => {
+            console.log(`::error::${msg}`);
+            process.exit(1);
+          };
+
+          // manual runs always go through, they're usually for an older release on purpose
+          if (release.prerelease && env.INCLUDE_PRERELEASES !== "true" && env.FORCE !== "true") {
+            console.log(`${release.tag_name} is a pre-release, skipping (set INCLUDE_PRERELEASES to add those)`);
+            process.exit(0);
+          }
+
+          let data: any = { versions: [] };
+          if (existsSync(jsonPath)) {
+            try {
+              data = JSON.parse(readFileSync(jsonPath, "utf8"));
+            } catch (e) {
+              fail(`${jsonPath} isn't valid JSON: ${(e as Error).message}`);
+            }
+            if (!Array.isArray(data.versions)) fail(`${jsonPath} needs a "versions" list`);
+          }
+
+          // release notes -> changelog lines. drops headings, bullets and github's "Full Changelog" link
+          let changelog: string | string[] | undefined;
+          if (env.CHANGELOG_FROM_RELEASE === "true" && release.body) {
+            const lines = String(release.body)
+              .split(/\r?\n/)
+              .map((l) => l.trim())
+              .filter((l) => l && !/^#+\s/.test(l) && !l.startsWith("**Full Changelog**"))
+              .map((l) => l.replace(/^[-*+]\s+/, ""))
+              .filter(Boolean);
+            if (lines.length) changelog = lines.length === 1 ? lines[0] : lines;
+          }
+
+          const skip = list(env.SKIP_JARS).map((p) => new Bun.Glob(p));
+          const assets: any[] = release.assets ?? [];
+          const added: any[] = [];
+          let name: string | undefined;
+
+          for (const file of readdirSync(env.JAR_DIR!).sort()) {
+            if (skip.some((g) => g.match(file))) continue;
+            const asset = assets.find((a) => a.name === file);
+            if (!asset) continue;
+            const path = join(env.JAR_DIR!, file);
+            const unzip = Bun.spawnSync(["unzip", "-p", path, "fabric.mod.json"]);
+            if (unzip.exitCode !== 0) {
+              console.log(`${file} has no fabric.mod.json, skipping`);
+              continue;
+            }
+            let meta: any;
+            try {
+              meta = JSON.parse(unzip.stdout.toString());
+            } catch {
+              fail(`couldn't read fabric.mod.json in ${file}`);
+            }
+            if (!meta.version || String(meta.version).includes("${")) fail(`${file} has no usable version in fabric.mod.json`);
+            name ??= meta.name ?? meta.id;
+
+            let minecraft = list(env.MINECRAFT);
+            if (!minecraft.length) minecraft = mcOf(meta.depends?.minecraft).filter((m: string) => m !== "*");
+            if (!minecraft.length) minecraft = mcOf(data.versions[0]?.minecraft);
+            if (!minecraft.length) fail(`no minecraft version for ${file}. set MINECRAFT at the top of the workflow`);
+
+            const bytes = readFileSync(path);
+            const entry: any = {
+              version: String(meta.version),
+              minecraft,
+              file: asset.browser_download_url,
+              sha256: createHash("sha256").update(bytes).digest("hex"),
+              size: bytes.length,
+            };
+            if (changelog) entry.changelog = changelog;
+            if (added.some((a) => clashes(a, entry))) {
+              fail(`two jars in this release are both ${entry.version} for Minecraft ${minecraft.join(", ")}. give them different minecraft deps or skip one with SKIP_JARS`);
+            }
+            if (data.versions.some((v: any) => clashes(v, entry))) {
+              console.log(`::warning::replacing the existing ${entry.version} entry for Minecraft ${minecraft.join(", ")}`);
+            }
+            added.push(entry);
+            console.log(`${file}: ${entry.version} for Minecraft ${minecraft.join(", ")}`);
+          }
+
+          if (!added.length) fail(`no mod jars found on ${release.tag_name}. check JARS and SKIP_JARS`);
+
+          const out = {
+            ...data,
+            name: env.MOD_NAME || data.name || name,
+            versions: [...added, ...data.versions.filter((v: any) => !added.some((a) => clashes(a, v)))],
+          };
+          // keep name first, same layout as tools/auto-json.ts
+          const ordered = { name: out.name, ...out };
+          const text =
+            JSON.stringify(ordered, null, 2).replace(/\[\n\s+("(?:[^"\\]|\\.)*"(?:,\n\s+"(?:[^"\\]|\\.)*")*)\n\s+\]/g, (m, items: string) => {
+              const line = `[${items.split(/,\n\s+/).join(", ")}]`;
+              return line.length <= 60 ? line : m;
+            }) + "\n";
+          if (dirname(jsonPath) !== ".") mkdirSync(dirname(jsonPath), { recursive: true });
+          writeFileSync(jsonPath, text);
+
+          // tell them what to put in fabric.mod.json
+          const parts = [env.GITHUB_REPOSITORY!, env.BRANCH_NAME!, ...dirname(jsonPath).split("/").filter((p) => p && p !== ".")];
+          const slug = parts.pop()!;
+          const endpoint = `https://raw.githubusercontent.com/${parts.join("/")}`;
+          if (env.GITHUB_STEP_SUMMARY) {
+            appendFileSync(
+              env.GITHUB_STEP_SUMMARY,
+              [
+                `### auto.json`,
+                ``,
+                ...added.map((a) => `- ${a.version} for Minecraft ${a.minecraft.join(", ")}`),
+                ``,
+                `In fabric.mod.json:`,
+                "```json",
+                JSON.stringify({ custom: { auto: { endpoint, slug } } }, null, 2),
+                "```",
+                ``,
+              ].join("\n"),
+            );
+          }
+          if (slug.includes("/")) console.log(`::warning::"${slug}" has a slash in it, Auto can't use that as a slug. use a branch without one`);
+          EOF
+          bun "$RUNNER_TEMP/update.ts"
+
+      - name: Commit auto.json
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          BRANCH_NAME: ${{ env.BRANCH || github.event.repository.default_branch }}
+        run: |
+          git add -- "$AUTO_JSON"
+          if git diff --cached --quiet; then
+            echo "auto.json didn't change"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "${COMMIT_MESSAGE//\{tag\}/$TAG}"
+          git pull --rebase origin "$BRANCH_NAME"
+          git push origin "HEAD:$BRANCH_NAME"
