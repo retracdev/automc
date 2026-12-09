@@ -38,8 +38,9 @@
 	},
 	"custom": {
 		"auto": {
-			"endpoint": "${endpoint}",
-			"slug": "auto-mc",
+			"endpoint": "https://raw.githubusercontent.com/retracdev/automc",
+			"slug": "main",
+			"defaultEndpoint": "${endpoint}",
 			"required": true,
 			"requiredReason": "Auto keeps itself up to date so it can keep updating your other mods."
 		},
