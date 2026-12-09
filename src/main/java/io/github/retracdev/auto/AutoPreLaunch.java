@@ -70,7 +70,8 @@ public final class AutoPreLaunch implements PreLaunchEntrypoint {
 				: loader.getModContainer("auto")
 						.map(c -> c.getMetadata().getCustomValue(ModScanner.KEY))
 						.filter(v -> v.getType() == net.fabricmc.loader.api.metadata.CustomValue.CvType.OBJECT)
-						.map(v -> v.getAsObject().get("endpoint"))
+						// auto's own updates come from github now, other mods still default to the worker
+						.map(v -> v.getAsObject().containsKey("defaultEndpoint") ? v.getAsObject().get("defaultEndpoint") : v.getAsObject().get("endpoint"))
 						.map(v -> v.getAsString())
 						.orElse("");
 
