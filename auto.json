@@ -1,0 +1,29 @@
+{
+  "name": "Auto",
+  "versions": [
+    {
+      "version": "1.0.7",
+      "minecraft": ["~26.1"],
+      "file": "https://github.com/retracdev/automc/releases/download/v1.0.7/auto-1.0.7-26.1.jar",
+      "sha256": "4ff590057ddb76287257e2a7c9f615d14e6d52230bb4e74f2ab8c44de1638f46",
+      "size": 127759,
+      "changelog": "Auto v1.0.7 is the initial release of the Auto Minecraft mod."
+    },
+    {
+      "version": "1.0.7",
+      "minecraft": ["~26.2"],
+      "file": "https://github.com/retracdev/automc/releases/download/v1.0.7/auto-1.0.7-26.2.jar",
+      "sha256": "fae94cc8b93a9cc0645facfaa8980fc7580e088a7261643d9b3367b5ef33702c",
+      "size": 127788,
+      "changelog": "Auto v1.0.7 is the initial release of the Auto Minecraft mod."
+    },
+    {
+      "version": "1.0.7",
+      "minecraft": ["~26.3"],
+      "file": "https://github.com/retracdev/automc/releases/download/v1.0.7/auto-1.0.7-26.3.jar",
+      "sha256": "8a1e48310be3cf54cbd3828eb507e287cf6ea00bafb0ef6e92be54aa40fc7622",
+      "size": 127510,
+      "changelog": "Auto v1.0.7 is the initial release of the Auto Minecraft mod."
+    }
+  ]
+}
