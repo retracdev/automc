@@ -2,6 +2,39 @@
   "name": "Auto",
   "versions": [
     {
+      "version": "1.0.8",
+      "minecraft": ["~26.1"],
+      "file": "https://github.com/retracdev/automc/releases/download/v1.0.8/auto-1.0.8-26.1.jar",
+      "sha256": "c2434c0274c2d8a01fe369c3718c38704b3ca08220933b513d658bc828a74589",
+      "size": 127844,
+      "changelog": [
+        "Auto v1.0.8 changes some code behind the scenes to get you the best updates.",
+        "To learn more look at PR #3."
+      ]
+    },
+    {
+      "version": "1.0.8",
+      "minecraft": ["~26.2"],
+      "file": "https://github.com/retracdev/automc/releases/download/v1.0.8/auto-1.0.8-26.2.jar",
+      "sha256": "24809bd6aee9eb0dbe340f239283f05fa9494317c28513658b258e200395246d",
+      "size": 127873,
+      "changelog": [
+        "Auto v1.0.8 changes some code behind the scenes to get you the best updates.",
+        "To learn more look at PR #3."
+      ]
+    },
+    {
+      "version": "1.0.8",
+      "minecraft": ["~26.3"],
+      "file": "https://github.com/retracdev/automc/releases/download/v1.0.8/auto-1.0.8-26.3.jar",
+      "sha256": "3901584819e1bfd438178a9c9c8d4c87ed09c68143a9c640b766ab78e165b9ce",
+      "size": 127808,
+      "changelog": [
+        "Auto v1.0.8 changes some code behind the scenes to get you the best updates.",
+        "To learn more look at PR #3."
+      ]
+    },
+    {
       "version": "1.0.7",
       "minecraft": ["~26.1"],
       "file": "https://github.com/retracdev/automc/releases/download/v1.0.7/auto-1.0.7-26.1.jar",
