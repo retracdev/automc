@@ -1,7 +1,6 @@
 package io.github.retracdev.auto.client.gui;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -10,11 +9,11 @@ import java.util.Optional;
 
 import com.mojang.blaze3d.platform.NativeImage;
 
+import io.github.retracdev.auto.client.compat.Gui;
 import io.github.retracdev.auto.core.UpdateManager;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 
@@ -73,11 +72,16 @@ final class ModIcons {
 	}
 
 	private static Icon load(String modId, Path path) {
-		try (InputStream in = Files.newInputStream(path)) {
-			NativeImage image = NativeImage.read(in);
+		try {
+			byte[] png = Files.readAllBytes(path);
+			int w, h;
+			try (NativeImage image = NativeImage.read(png)) {
+				w = image.getWidth();
+				h = image.getHeight();
+			}
 			Identifier id = Identifier.fromNamespaceAndPath("auto", "icons/" + sanitize(modId) + "_" + (counter++));
-			textures().register(id, new DynamicTexture(id::toString, image));
-			return new Icon(id, image.getWidth(), image.getHeight());
+			Gui.registerImage(id, png);
+			return new Icon(id, w, h);
 		} catch (IOException | RuntimeException e) {
 			return null;
 		}

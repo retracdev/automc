@@ -14,6 +14,8 @@ import io.github.retracdev.auto.AutoPreLaunch;
 import io.github.retracdev.auto.client.AutoKeys;
 import io.github.retracdev.auto.client.compat.Screens;
 import io.github.retracdev.auto.client.compat.Desktop;
+import io.github.retracdev.auto.client.compat.Gui;
+import io.github.retracdev.auto.client.compat.ScreenBase;
 import io.github.retracdev.auto.core.AutoConfig;
 import io.github.retracdev.auto.core.HistoryEntry;
 import io.github.retracdev.auto.core.ManagedMod;
@@ -26,16 +28,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
  * Auto's main window. Everything is drawn by hand (immediate-mode): each frame lays out the page,
  * records clickable "hotspots", and clicks are matched against the previous frame's hotspots.
  */
-public final class AutoScreen extends Screen {
+public final class AutoScreen extends ScreenBase {
 	public enum Page {
 		HOME("Home"),
 		UPDATES("Updates"),
@@ -103,13 +103,13 @@ public final class AutoScreen extends Screen {
 	// ------------------------------------------------------------------ rendering
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+	protected void drawBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		g.fill(0, 0, width, height, Ui.BG);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(g, mouseX, mouseY, partialTick);
+	protected void draw(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		drawWidgets(g, mouseX, mouseY, partialTick);
 		// While a popup is open, nothing underneath reacts to the mouse.
 		this.mouseX = popup == null ? mouseX : -10000;
 		this.mouseY = popup == null ? mouseY : -10000;
@@ -679,7 +679,7 @@ public final class AutoScreen extends Screen {
 			for (int i = hotspots.size() - 1; i >= 0; i--) {
 				Hotspot h = hotspots.get(i);
 				if (h.contains(event.x(), event.y()) && h.action() != null) {
-					minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+					Gui.clickSound();
 					h.action().run();
 					return true;
 				}
@@ -734,8 +734,7 @@ public final class AutoScreen extends Screen {
 			Ui.monogram(g, font, x, y, size, id, name);
 			return;
 		}
-		g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, icon.texture(), x, y, 0, 0, size, size,
-				icon.width(), icon.height(), icon.width(), icon.height());
+		Gui.blit(g, icon.texture(), x, y, size, icon.width(), icon.height());
 	}
 
 	private void addHotspot(int x, int y, int w, int h, Runnable action, List<String> tooltip) {

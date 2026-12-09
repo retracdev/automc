@@ -1,0 +1,11 @@
+name = "auto-updates"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Create the namespace with:  bunx wrangler kv namespace create MODS
+# then paste the id below and uncomment. Without it the worker serves src/mods.json read-only.
+# [[kv_namespaces]]
+# binding = "MODS"
+# id = "<your-namespace-id>"
+
+# Publishing token:  bunx wrangler secret put ADMIN_TOKEN
