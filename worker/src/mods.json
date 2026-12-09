@@ -1,0 +1,106 @@
+{
+  "mods": [
+    {
+      "slug": "auto-mc",
+      "name": "Auto",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "minecraft": [
+            "26.3"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "url": "https://retrac-files.retrac-space.workers.dev/auto-mc/auto-1.0.0.jar",
+          "fileName": "auto-1.0.0.jar",
+          "size": 110702,
+          "sha256": "4fd50ea8394157cf345c1edbf50f3bda4f00fbd35fcaec613ccaa6ecce58bcba",
+          "changelog": "First release.",
+          "publishedAt": "2026-11-29T00:00:00Z",
+          "channel": "release"
+        },
+        {
+          "version": "1.0.1",
+          "minecraft": [
+            "26.3"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "url": "https://retrac-files.retrac-space.workers.dev/auto-mc/auto-1.0.1.jar",
+          "fileName": "auto-1.0.1.jar",
+          "size": 113304,
+          "sha256": "83074f093a5794f28736b4022c73c631e07b941adf7882dad48bddd63c6cf86a",
+          "changelog": "Fixed the Auto screen not responding to clicks. New logo. Rebindable 'Open Auto' key (default U).",
+          "publishedAt": "2026-11-29T23:30:00Z",
+          "channel": "release"
+        },
+        {
+          "version": "1.0.2",
+          "minecraft": [
+            "26.3"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "url": "https://retrac-files.retrac-space.workers.dev/auto-mc/auto-1.0.2.jar",
+          "fileName": "auto-1.0.2.jar",
+          "size": 117696,
+          "sha256": "3854d7e8d2c8473e3e2e2489739ca68ecb09cde806fc2183cd8a94d47aeeae6d",
+          "changelog": "Mods can now require automatic updates (shown with a lock). Auto itself now requires updates.",
+          "publishedAt": "2026-11-30T00:00:00Z",
+          "channel": "release"
+        },
+        {
+          "version": "1.0.3",
+          "minecraft": [
+            "26.3"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "url": "https://retrac-files.retrac-space.workers.dev/auto-mc/auto-1.0.3.jar",
+          "fileName": "auto-1.0.3.jar",
+          "size": 124941,
+          "sha256": "ceea6092ef52e7096e1cd90a8ceeee54e84b237deb4afbaebb81c0cb0de4ee4a",
+          "changelog": "Mods can show their own icon (icon.png next to their update files). Self-install is now always on.",
+          "publishedAt": "2026-11-30T01:00:00Z",
+          "channel": "release"
+        },
+        {
+          "version": "1.0.4",
+          "minecraft": [
+            "26.3"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "url": "https://retrac-files.retrac-space.workers.dev/auto-mc/auto-1.0.4.jar",
+          "fileName": "auto-1.0.4.jar",
+          "size": 126788,
+          "sha256": "6a7cc3134a122b81a98d9528212951c61284b2634428c7a8d427d419c7f45603",
+          "changelog": "Fixed Auto showing as Bundled (and not updating itself) when a mod bundles the same Auto version that is installed in mods/.",
+          "publishedAt": "2026-11-30T02:00:00Z",
+          "channel": "release"
+        },
+        {
+          "version": "1.0.5",
+          "minecraft": [
+            "26.3"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "url": "https://retrac-files.retrac-space.workers.dev/auto-mc/auto-1.0.5.jar",
+          "fileName": "auto-1.0.5.jar",
+          "size": 130807,
+          "sha256": "a2e7a9d828c056458a2d03dfb0cd5d8dde5bda1f0568e1b804dd9e3fd9d7d4f3",
+          "changelog": "Mods can now publish every version in one auto.json file (26.3.json is still read as a fallback).",
+          "publishedAt": "2026-11-30T03:00:00Z",
+          "channel": "release"
+        }
+      ]
+    }
+  ]
+}

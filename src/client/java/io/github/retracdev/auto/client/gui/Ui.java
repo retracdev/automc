@@ -4,9 +4,9 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
+import io.github.retracdev.auto.client.compat.Gui;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /** Drawing primitives and the colour palette for Auto's custom interface. */
@@ -37,7 +37,7 @@ public final class Ui {
 
 	/** Draws the Auto logo at {@code size}x{@code size}. */
 	public static void logo(GuiGraphicsExtractor g, int x, int y, int size) {
-		g.blit(RenderPipelines.GUI_TEXTURED, LOGO, x, y, 0, 0, size, size, 64, 64, 64, 64);
+		Gui.blit(g, LOGO, x, y, size, 64, 64);
 	}
 
 	/** Rectangle with 1px-cut corners, which reads as slightly rounded at GUI scale. */
